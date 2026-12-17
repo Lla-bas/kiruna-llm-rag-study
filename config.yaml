@@ -1,0 +1,31 @@
+# Configurazione centrale del progetto A3 Kiruna.
+# Tutti i parametri comuni sono qui: modifica in un solo posto per tutto il team.
+# Una volta fissati, non cambiare senza avvisare gli altri (i risultati devono essere confrontabili).
+
+models:
+  # Da verificare esatto in AI Studio Google prima di usare nel codice
+  llm: "gemini-3.5-flash-lite"
+  embedder: "gemini-embedding-2"
+
+chunk:
+  size: 512
+  overlap: 64
+
+retrieval:
+  top_k: 5
+
+llm:
+  temperature: 0.2
+
+paths:
+  data_dir: "data"
+  questions_dir: "questions"
+  results_dir: "results"
+  cache_dir: ".cache"
+  report_dir: "report"
+
+collections:
+  - name: "tecnico"
+    dir: "data/collection_tecnico"
+  - name: "socio_culturale"
+    dir: "data/collection_socio_culturale"

@@ -1,0 +1,27 @@
+# Chiavi API e segreti (mai su GitHub)
+.env
+.env.local
+*.env
+
+# Cache generata e indici vettoriali
+.cache/
+
+# Cache Python
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# File di log
+*.log
+logs/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
