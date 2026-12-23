@@ -6,6 +6,10 @@
 # Cache generata e indici vettoriali
 .cache/
 
+# Ambienti virtuali Python
+.venv/
+venv/
+
 # Cache Python
 __pycache__/
 *.pyc

@@ -1,2 +1,9 @@
 pyyaml
 pytest
+python-dotenv
+langchain-core
+langchain-text-splitters
+langchain-google-genai
+langchain-community
+faiss-cpu
+pypdf
