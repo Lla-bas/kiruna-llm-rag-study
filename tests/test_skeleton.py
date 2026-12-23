@@ -7,8 +7,7 @@ These tests verify the core foundations of the repository:
 - essential folders exist
 - disk cache works
 - core modules raise clear errors when not configured
-
-No call is made to the Google API (no API key required).
+- LLM client and baseline work with real Gemini API calls
 """
 
 from __future__ import annotations
@@ -72,10 +71,53 @@ def test_cache_saves_and_retrieves():
     assert cache.contains(model, identifier) is True
 
 
-def test_llm_client_raises_when_not_configured():
-    """call_llm raises RuntimeError when the LLM is not configured."""
+def test_llm_client_raises_when_not_configured(monkeypatch):
+    """call_llm raises RuntimeError quando GOOGLE_API_KEY manca."""
+    import src.llm_client as llm_client_module
+
+    monkeypatch.setattr(llm_client_module, "_API_KEY", None)
+    monkeypatch.setattr(llm_client_module, "_client", None)
     with pytest.raises(RuntimeError):
         call_llm("What is Kiruna?")
+
+
+def test_call_llm_returns_non_empty_response():
+    """call_llm effettua una chiamata reale a Gemini e restituisce una risposta non vuota."""
+    response = call_llm("Qual è la capitale della Svezia?")
+    assert isinstance(response, str)
+    assert len(response) > 0
+
+
+def test_call_llm_uses_cache_on_repeat():
+    """call_llm restituisce la risposta dalla cache senza richiamare l'API."""
+    import src.llm_client as llm_client_module
+
+    question = "Qual è il motivo principale dello spostamento di Kiruna?"
+    first = call_llm(question)
+    second = call_llm(question)
+    assert first == second
+
+
+def test_baseline_answer_saves_file():
+    """baseline_answer salva la risposta in results/baseline/<id>.txt."""
+    question_id = "test-kiruna-001"
+    response = baseline_answer(
+        "Perché Kiruna si sta spostando dalla sua sede originale?",
+        question_id=question_id,
+    )
+    result_file = REPO_ROOT / "results" / "baseline" / f"{question_id}.txt"
+    assert result_file.is_file()
+    assert result_file.read_text(encoding="utf-8") == response
+
+
+def test_baseline_raises_when_not_configured(monkeypatch):
+    """baseline_answer solleva RuntimeError quando GOOGLE_API_KEY manca."""
+    import src.llm_client as llm_client_module
+
+    monkeypatch.setattr(llm_client_module, "_API_KEY", None)
+    monkeypatch.setattr(llm_client_module, "_client", None)
+    with pytest.raises(RuntimeError):
+        baseline_answer("What is Kiruna?")
 
 
 def test_embedder_raises_when_not_configured():
@@ -91,9 +133,3 @@ def test_vectorstore_raises_when_not_configured():
         store.add_documents([])
     with pytest.raises(RuntimeError):
         store.search("query")
-
-
-def test_baseline_raises_when_not_configured():
-    """baseline_answer raises RuntimeError when the LLM is not configured."""
-    with pytest.raises(RuntimeError):
-        baseline_answer("What is Kiruna?")
