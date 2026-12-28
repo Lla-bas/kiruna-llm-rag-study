@@ -56,6 +56,36 @@ uv run pytest tests/test_skeleton.py
 
 Tests verify that configuration loads, essential folders exist, the disk cache works, and the stub contracts (for Miriana and Simone) raise `NotImplementedError` as expected.
 
+## Embedder & Vector Store
+
+- **Local Vector DB:** **FAISS** (`faiss-cpu` integrated with LangChain) using exact **cosine similarity** (unit L2-normalized vectors over `IndexFlatIP`), persisted as separate indices per collection under `.cache/vectorstores/<collection_name>/`.
+- **Embeddings & Quota Protection:** `src/embedder.py` wraps `gemini-embedding-2` (`CachedGeminiEmbeddings`) with per-chunk disk caching in `.cache/`, batched requests, rate limiting, and exponential-backoff retries.
+- **Supported Formats & Chunking:** `src/ingestion.py` loads `.pdf` (preserving 1-based `page` metadata), `.txt`, and `.md` (UTF-8), applies character-based chunking from `config.yaml` (`chunk.size`, `chunk.overlap`), and builds an isolated index for each configured collection.
+
+### Commands
+
+Run all offline tests (no API key required, zero quota consumed):
+
+```bash
+pytest
+```
+
+Run the opt-in live end-to-end test with `Gemini Embedding 2` (requires `GOOGLE_API_KEY` in `.env`):
+
+```bash
+# macOS / Linux
+RUN_LIVE_GEMINI_TESTS=1 pytest tests/test_vectorstore_pipeline.py -k live
+
+# Windows PowerShell
+$env:RUN_LIVE_GEMINI_TESTS="1"; pytest tests/test_vectorstore_pipeline.py -k live; Remove-Item Env:\RUN_LIVE_GEMINI_TESTS
+```
+
+Index all configured collections (`data/collection_tecnico` and `data/collection_socio_culturale`):
+
+```bash
+python -m src.ingestion
+```
+
 ## Notes
 
 - API keys never go on GitHub (only `.env.example`).
