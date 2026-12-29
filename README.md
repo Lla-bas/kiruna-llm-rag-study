@@ -4,7 +4,7 @@
 
 - Michelangelo Ungolo, s349109
 - Miriana Sette, s
-- Simone , s
+- Simone Orlando, s362064
 - 
 - 
 
